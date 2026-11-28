@@ -150,4 +150,4 @@ All preparation, basis rotations, and classical communication are ideal unless a
 
 ## Files to keep and files to ignore
 
-`.gitignore` excludes virtual environments, Python and test caches, local secrets, logs, temporary render files under `tmp/`, and the packaged project ZIP. Keep `.streamlit/config.toml`, dependency files, source code, documentation, and the saved `results/` and `output/` artifacts when sharing this project. These saved artifacts provide the data and reports referenced above. Never put credentials in the tracked Streamlit configuration; use `.streamlit/secrets.toml` or environment variables.
+`.gitignore` excludes virtual environments, Python and test caches, local secrets, logs, temporary render files under `tmp/`, the packaged project ZIP, Word reports under `output/report/`, and the 12-slide presentation prompt. Keep `.streamlit/config.toml`, dependency files, source code, documentation, and saved result data and graphs when sharing this project. The ignored reports and prompt remain available locally. Never put credentials in the tracked Streamlit configuration; use `.streamlit/secrets.toml` or environment variables.

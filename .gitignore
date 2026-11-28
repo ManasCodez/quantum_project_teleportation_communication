@@ -38,3 +38,7 @@ Desktop.ini
 
 # Keep results/, output/, docs/, requirements-lock.txt and
 # .streamlit/config.toml available for sharing and reproduction.
+
+# Project reports and presentation prompt
+/output/report/*.docx
+/output/report/12 Slide Presentation Prompt.txt
