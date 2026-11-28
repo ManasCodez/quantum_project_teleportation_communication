@@ -1,0 +1,98 @@
+
+
+Create exactly 12 slides for a college project presentation titled “Quantum Teleportation and Communication”. The audience is a beginner who needs to understand what we built, why we built it, how teleportation works, how we add noise, and what our results mean.
+
+Use the attached “Quantum Teleportation and Communication Simplified Report.docx” as the project source. If the report is unavailable, use the verified facts and graph data below. Do not invent results, experiments, team names, enrollment numbers or screenshots. Leave student details as editable placeholders. The project is a local computer simulation, not an experiment on real photons or a physical quantum processor.
+
+STYLE AND OUTPUT
+- Exactly 12 slides including the title and conclusion; no extra agenda, thank-you or reference slide.
+- Use simple English, short sentences and 3–5 concise points per slide. Define a technical word when it first appears.
+- Use a clean 16:9 academic layout, large readable text, white background, dark text and restrained blue accents. Make graphs large and clearly label axes and units.
+- Avoid long equations, matrices, complex circuit derivations and decorative quantum imagery that makes the explanation harder to follow.
+- Add 60–90 words of speaker notes per slide. Notes should explain what the presenter should say, the steps being shown, and the main takeaway. Use familiar wording a student can present naturally.
+- Use a simple Alice-to-Bob diagram and a numbered process diagram. Label gates only where needed and explain their purpose in plain language.
+- Use the existing Matplotlib PNGs when available. If rebuilding a graph, use only the exact data below. Do not add fake error bars or smooth curves unsupported by data.
+- Put short source labels next to relevant results and brief literature citations on slides 2 and 12.
+
+SLIDE 1 — Quantum Teleportation and Communication
+Content: Project title; subtitle “A simulation of state transfer and the effects of noise”; editable student names, enrollment numbers and group number; BML Munjal University; November 2026.
+Visual: Simple sender Alice → shared entanglement plus classical message → receiver Bob illustration.
+Notes: Introduce the project as a simulation that transfers a qubit state and tests what changes when errors are introduced. Explain that no physical object is teleported.
+
+SLIDE 2 — Why we study this
+Content: Quantum information needs reliable transfer; real operations contain errors; simulation lets us change one setting and observe the effect; our questions are whether ideal teleportation works and how noise affects it.
+Literature: Bennett et al. proposed the protocol in 1993; Bouwmeester et al. demonstrated photonic teleportation in 1997. Mention that our gate simulation is not a detailed recreation of the optical apparatus.
+Notes: Explain motivation and the basic literature connection without claiming a new teleportation protocol.
+
+SLIDE 3 — What we built
+Content: Python application; Qiskit builds the circuit; Qiskit Aer simulates it; Streamlit provides controls and displays; Matplotlib produces report graphs.
+Visual: Input state → teleportation circuit → optional noise → output comparison. Clarify in the diagram that noise is inserted at the selected circuit location, not always after the protocol.
+Notes: Explain the project workflow. Define fidelity as a match score: 1 means a perfect match to the input in the model. It is not a photon detection rate.
+
+SLIDE 4 — Alice Bob and the three qubits
+Content: q0 holds Alice’s input; q1 is Alice’s part of the shared pair; q2 is Bob’s part; entanglement is the shared resource; two ordinary bits complete the transfer.
+Visual: Three clearly labeled qubits, with q0 and q1 on Alice’s side and q2 on Bob’s side. Draw a classical arrow from Alice to Bob.
+Notes: Explain horizontal, vertical, diagonal and circular input choices. State that teleportation transfers a state, consumes the original through measurement, and requires ordinary communication, so it cannot transmit usable information faster than light.
+
+SLIDE 5 — How teleportation works step by step
+Use a numbered process diagram:
+1. Prepare the input on q0.
+2. Entangle q1 and q2 using H and controlled-NOT.
+3. Apply controlled-NOT from q0 to q1, then H on q0.
+4. Measure q0 and q1 to get m0 and m1.
+5. Send the two bits to Bob.
+6. Bob applies X if m1 = 1, then Z if m0 = 1; compare the output with the input.
+Notes: H creates a superposition; controlled-NOT helps create and analyze the joint state. X swaps 0 and 1; Z changes relative phase. Bob’s corrections depend only on Alice’s bits, not on knowledge of the input amplitudes.
+
+SLIDE 6 — Exactly how we add noise
+Show this practical app procedure, with numbered steps:
+1. Open “Quantum noise laboratory”.
+2. Set “Input polarization” to horizontal (|0⟩ · H), “Simulation shots” to 4096 and “Random seed” to 42.
+3. Choose “Depolarizing” and “Quantum communication channel”.
+4. Set “Channel strength p” to 0.00; click “Run noisy teleportation” and record fidelity.
+5. Set p to 0.30; click “Run noisy teleportation” again and compare.
+6. Use “Calculate all four noise curves” for the wider sweep and export CSV.
+Notes: The simulator inserts one channel on Bob’s q2 just after entanglement for this location. Moving the slider alone does not rerun a saved result. Expected fidelity changes from 1.00 to 0.85. The sweep button calculates all four noise types. More shots reduce sampling variation; they do not remove quantum noise or change exact fidelity.
+
+SLIDE 7 — Does the ideal protocol work
+Graph: Six bars showing ideal fidelity in percent. Horizontal 100; Vertical 100; Diagonal 100; Anti-diagonal 100; Circular plus 100; Circular minus 100.
+Image: output/report/graphs/ideal.png
+Source: results/ideal.csv.
+Content: All six tested states match the input within numerical precision; this is our noise-free baseline.
+Notes: Explain the axes and the result. Exact model fidelity is not a measured success percentage for an optical experiment. A perfect simulation does not imply perfect hardware.
+
+SLIDE 8 — What happens as noise increases
+Graph: Depolarizing strength percent [0,20,40,60,80,100] against fidelity percent [100,90,80,70,60,50].
+Image: output/report/graphs/noise.png
+Source: results/noise_sweep.csv; circular-plus input, one channel on Bob’s resource qubit.
+Content: More depolarizing noise lowers the match; p = 0.30 gives fidelity 0.85; complete mixing gives 0.50.
+Notes: Explain that p is a model setting, not the percentage of entire teleportation attempts that fail. For this setting fidelity = 1 − p/2. A 50% fidelity at complete mixing does not mean half the photons were lost.
+
+SLIDE 9 — Why the input state matters
+Use two simple side-by-side bar charts at p = 0.30 and the communication-channel location.
+Phase flip fidelity percent: Horizontal 100; Vertical 100; Diagonal 70; Anti-diagonal 70; Circular plus 70; Circular minus 70.
+Bit flip fidelity percent: Horizontal 70; Vertical 70; Diagonal 100; Anti-diagonal 100; Circular plus 70; Circular minus 70.
+Images: output/report/simple_revision/graphs/phase_states.png and bit_states.png.
+Content: Phase flip preserves horizontal and vertical inputs; bit flip preserves diagonal and anti-diagonal inputs; testing one state is not enough.
+Notes: A phase error can change a state even when zero–one probabilities look unchanged. Explain phase as the relationship between the components, without equations.
+
+SLIDE 10 — Comparing noise types
+Graph: Circular-plus input, p = 0.30, one communication-channel operation. Fidelity percent: Bit flip 70.0; Phase flip 70.0; Depolarizing 85.0; Amplitude damping 91.833 (display 91.8).
+Image: output/report/simple_revision/graphs/channel_comparison.png
+Content: Different noise models cause different changes; the same parameter is not the same physical disturbance; amplitude damping means relaxation, not photon loss.
+Notes: Explain each channel in one short sentence. This example does not prove damping is always least harmful. It acts on Bob’s half of the entangled resource. Other locations can apply noise more than once, so equal p is not equal total disturbance.
+
+SLIDE 11 — Can we improve the measurement estimate
+Graph: Before calibration Z estimate 0.6533203125; after 0.8459653422; dashed target 0.85. If showing error bars, use one estimated standard error: before 0.0118294002 and after 0.0188759331.
+Image: output/report/graphs/mitigation.png
+Source: results/summary.json.
+Content: Test the detector with known 0 and 1 inputs; estimate its mistakes; adjust the measurement statistics; the estimate becomes closer to the target.
+Notes: Z means probability of 0 minus probability of 1. This run uses horizontal input, depolarizing p = 0.15, 4096 measurement shots and 8192 calibration shots per known input. The detector’s 0-to-1 and 1-to-0 error probabilities are 0.12 and 0.18. The ideal Z value would be 1.00, while the correct noisy-state target is 0.85. Calibration improves the estimate, not the quantum state. In the selected 12-trial experiment, mean absolute error falls from about 0.195 to 0.0086; a different low-bias experiment improves in only 9 of 20 trials.
+
+SLIDE 12 — Conclusions and next steps
+Content: Ideal teleportation works for the tested inputs; noise effects depend on type, strength, input and location; calibration can improve measurement estimates but is not guaranteed; next steps include estimating states from several measurement bases, modeling photon loss separately and comparing with real hardware.
+Notes: Summarize what we did and how: construct circuit, run baseline, introduce a controlled error, rerun, compare, and test calibration. Mention that simulation access to the exact state makes checking easy; a physical experiment would need additional measurements. End with the practical lesson that settings and repeated results must be reported together.
+Small references: Bennett et al., PRL 70, 1895 (1993), doi:10.1103/PhysRevLett.70.1895; Bouwmeester et al., Nature 390, 575 (1997), doi:10.1038/37539; Temme et al., PRL 119, 180509 (2017); Bravyi et al., PRA 103, 042605 (2021).
+
+FINAL CHECKS
+Check that the deck has exactly 12 slides, that every graph matches the supplied values, and that every slide has beginner-friendly speaker notes. Do not claim faster-than-light communication, physical photon teleportation in our project, universal mitigation success or removal of quantum noise by increasing the number of shots.

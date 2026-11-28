@@ -1,0 +1,7 @@
+state,model,strength,location,fidelity
+|0⟩ · H,Bit flip,0.3,Quantum communication channel,0.7
+|1⟩ · V,Bit flip,0.3,Quantum communication channel,0.7
+|+⟩ · D,Bit flip,0.3,Quantum communication channel,0.9999999999999996
+|−⟩ · A,Bit flip,0.3,Quantum communication channel,0.9999999999999996
+|+i⟩ · circular,Bit flip,0.3,Quantum communication channel,0.6999999999999998
+|−i⟩ · circular,Bit flip,0.3,Quantum communication channel,0.6999999999999998

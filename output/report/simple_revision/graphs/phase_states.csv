@@ -1,0 +1,7 @@
+state,model,strength,fidelity
+|0⟩ · H,Phase flip,0.3,0.9999999999999997
+|1⟩ · V,Phase flip,0.3,0.9999999999999997
+|+⟩ · D,Phase flip,0.3,0.6999999999999998
+|−⟩ · A,Phase flip,0.3,0.6999999999999998
+|+i⟩ · circular,Phase flip,0.3,0.6999999999999997
+|−i⟩ · circular,Phase flip,0.3,0.6999999999999997

@@ -1,0 +1,5 @@
+model,strength,location,input,fidelity
+Bit flip,0.3,Quantum communication channel,Circular +,0.6999999999999998
+Phase flip,0.3,Quantum communication channel,Circular +,0.6999999999999997
+Depolarizing,0.3,Quantum communication channel,Circular +,0.8499999999999996
+Amplitude damping,0.3,Quantum communication channel,Circular +,0.9183300132670374
