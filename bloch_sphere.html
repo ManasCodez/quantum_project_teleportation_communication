@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<style>
+  body { margin: 0; font: 14px system-ui, sans-serif; color: #e7eff4; }
+  .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  section { text-align: center; min-width: 0; background: #17232c; border-radius: 8px; padding: 8px 2px; }
+  canvas { display: block; width: 100%; height: 232px; touch-action: none; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  p { margin: 2px 0; font-size: 12px; }
+  footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 2px; }
+  button { background: #17232c; color: inherit; border: 1px solid #8299a6; border-radius: 5px; padding: 6px 10px; }
+  .controls { display: flex; justify-content: center; gap: 4px; margin-top: 6px; }
+</style>
+<div class="panels">
+  <section><strong>Alice’s input</strong><canvas tabindex="0" aria-label="Alice’s Bloch sphere. Use arrow keys to rotate and plus or minus to zoom."></canvas><p></p><div class="controls" role="group" aria-label="Alice’s sphere controls"><button type="button" aria-label="Zoom out">−</button><button type="button" aria-label="Zoom in">+</button><button type="button">Reset</button></div></section>
+  <section><strong>Bob’s output</strong><canvas tabindex="0" aria-label="Bob’s Bloch sphere. Use arrow keys to rotate and plus or minus to zoom."></canvas><p></p><div class="controls" role="group" aria-label="Bob’s sphere controls"><button type="button" aria-label="Zoom out">−</button><button type="button" aria-label="Zoom in">+</button><button type="button">Reset</button></div></section>
+</div>
+<footer>Drag to rotate. Scroll over a sphere or use its + and − buttons to zoom.</footer>
+<script>
+  const vectors = __BLOCH_VECTORS__;
+  const canvases = [...document.querySelectorAll("canvas")];
+  const colors = ["#8ea8f4", "#62d5c7"];
+  const stateAxes = [
+    {axis: [1, 0, 0], positive: "|+⟩", negative: "|−⟩"},
+    {axis: [0, 1, 0], positive: "|+i⟩", negative: "|−i⟩"},
+    {axis: [0, 0, 1], positive: "|0⟩", negative: "|1⟩"},
+  ];
+  const tau = Math.PI * 2;
+  const defaultView = {yaw: -0.55, pitch: 0.26, zoom: 1};
+  const views = canvases.map(() => ({...defaultView, drag: null}));
+
+  function draw(i) {
+    const canvas = canvases[i], vector = vectors[i], color = colors[i];
+    const {yaw, pitch, zoom} = views[i];
+    const width = canvas.clientWidth, height = canvas.clientHeight;
+    const dpr = devicePixelRatio || 1;
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(dpr, dpr);
+    const radius = Math.min(width, height) * 0.38 * zoom;
+    const center = [width / 2, height / 2];
+    function project([x, y, z]) {
+      const horizontal = Math.cos(yaw) * x - Math.sin(yaw) * y;
+      const depth = Math.sin(yaw) * x + Math.cos(yaw) * y;
+      return [center[0] + radius * horizontal,
+              center[1] - radius * (Math.cos(pitch) * z - Math.sin(pitch) * depth)];
+    }
+    function line(points, stroke, thickness = 1) {
+      ctx.beginPath();
+      points.forEach((point, i) => {
+        const [x, y] = project(point);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = thickness;
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(...center, radius, 0, tau);
+    ctx.strokeStyle = "#8299a6";
+    ctx.stroke();
+    const circle = fn => Array.from({length: 73}, (_, i) => fn(tau * i / 72));
+    for (const meridian of [0, Math.PI / 2]) {
+      line(circle(t => [Math.cos(meridian) * Math.sin(t), Math.sin(meridian) * Math.sin(t), Math.cos(t)]), "#3b5260");
+    }
+    line(circle(t => [Math.cos(t), Math.sin(t), 0]), "#52707f");
+    ctx.font = "12px system-ui";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#c9d8e2";
+    for (const {axis, positive, negative} of stateAxes) {
+      const opposite = axis.map(value => -value);
+      line([opposite, axis], "#668391");
+      for (const [direction, label] of [[axis, positive], [opposite, negative]]) {
+        const [x, y] = project(direction.map(value => value * 1.16));
+        ctx.fillText(label, Math.max(17, Math.min(width - 17, x)),
+                     Math.max(8, Math.min(height - 8, y)));
+      }
+    }
+    line([[0, 0, 0], vector], color, 3);
+    ctx.beginPath();
+    ctx.arc(...project(vector), 5, 0, tau);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+  const redraw = () => canvases.forEach((_, i) => draw(i));
+  function rotate(i, x, y) {
+    const view = views[i];
+    view.yaw -= x;
+    view.pitch = Math.max(-1.45, Math.min(1.45, view.pitch + y));
+    draw(i);
+  }
+  function zoomBy(i, factor) {
+    const view = views[i];
+    view.zoom = Math.max(0.55, Math.min(1.8, view.zoom * factor));
+    draw(i);
+  }
+  canvases.forEach((canvas, i) => {
+    const view = views[i];
+    const [zoomOut, zoomIn, reset] = canvas.parentElement.querySelectorAll("button");
+    zoomOut.onclick = () => zoomBy(i, 1 / 1.15);
+    zoomIn.onclick = () => zoomBy(i, 1.15);
+    reset.onclick = () => { Object.assign(view, defaultView); draw(i); };
+    canvas.nextElementSibling.textContent = ["X", "Y", "Z"].map(
+      (axis, j) => `${axis} ${(Math.abs(vectors[i][j]) < 0.0005 ? 0 : vectors[i][j]).toFixed(2)}`
+    ).join("  ·  ");
+    canvas.addEventListener("pointerdown", event => {
+      canvas.setPointerCapture(event.pointerId);
+      view.drag = [event.clientX, event.clientY];
+    });
+    canvas.addEventListener("pointermove", event => {
+      if (!view.drag || !canvas.hasPointerCapture(event.pointerId)) return;
+      rotate(i, (event.clientX - view.drag[0]) / 160, (event.clientY - view.drag[1]) / 160);
+      view.drag = [event.clientX, event.clientY];
+    });
+    canvas.addEventListener("lostpointercapture", () => { view.drag = null; });
+    canvas.addEventListener("wheel", event => {
+      event.preventDefault();
+      const scale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? canvas.clientHeight : 1;
+      zoomBy(i, Math.exp(-event.deltaY * scale / 480));
+    }, {passive: false});
+    canvas.addEventListener("keydown", event => {
+      const steps = {ArrowLeft: [-0.1,0], ArrowRight: [0.1,0], ArrowUp: [0,-0.1], ArrowDown: [0,0.1]};
+      if (steps[event.key]) { event.preventDefault(); rotate(i, ...steps[event.key]); }
+      if (["+", "=", "-"].includes(event.key)) {
+        event.preventDefault();
+        zoomBy(i, event.key === "-" ? 1 / 1.15 : 1.15);
+      }
+    });
+  });
+  window.addEventListener("resize", redraw);
+  redraw();
+</script>
+</html>

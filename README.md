@@ -1,23 +1,12 @@
 # Quantum Teleportation and Communication
 
-An interactive Streamlit application for exploring quantum teleportation, noise, and error mitigation.
+A local Streamlit simulator of single-qubit teleportation and classical correction bits. The sidebar lets you choose an input state, a noise channel, and a mitigation method. All three modes can send a short ASCII message.
 
-## How to run
+Use Python 3.11. From this folder, install the dependencies and launch the app.
 
-Install Python 3.11, then open a terminal in the project folder.
-
-Install the required packages:
-
-```bash
+```sh
 pip install -r requirements.txt
-```
-
-Start the application:
-
-```bash
 streamlit run app.py
 ```
 
-Open **http://localhost:8501** in your browser if it does not open automatically.
-
-Press **Ctrl+C** in the terminal to stop the application.
+Open the local address printed by Streamlit, usually `http://localhost:8501`. Press **Ctrl+C** in the terminal to stop the app.

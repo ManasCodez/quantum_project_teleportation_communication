@@ -1,0 +1,585 @@
+Build a simple, working quantum teleportation simulation using Python, Streamlit, Qiskit and Qiskit Aer.
+
+The application is for a college project. A beginner should understand what teleportation does, which steps are performed, and how noise changes the result.
+
+Prioritize scientific correctness, clear explanations and a reliable working application. Keep the interface small and easy to use.
+
+PROJECT GOAL
+
+Demonstrate how Alice transfers a single qubit state to Bob using:
+1. An entangled pair shared by Alice and Bob.
+2. Alice’s measurement of her two qubits.
+3. Two ordinary classical bits sent to Bob.
+4. Bob’s corrections based on those bits.
+
+Then allow the user to introduce a simple noise channel and compare ideal and noisy results.
+
+Explain clearly:
+“Quantum teleportation transfers a quantum state. Alice and Bob must also exchange ordinary classical information.”
+
+Keep explanations short and understandable. Define unfamiliar terms where they first appear.
+
+TECHNOLOGY
+
+Use:
+- Python 3.11
+- Streamlit for the application
+- Qiskit to construct the quantum circuit
+- Qiskit Aer to simulate it
+- NumPy for calculations
+- Matplotlib for simple graphs
+
+Use compatible dependency versions and include them in requirements.txt.
+
+The application must run locally using:
+
+pip install -r requirements.txt
+streamlit run app.py
+
+Do not require an API key, cloud account or physical quantum computer.
+
+APPLICATION STRUCTURE
+
+Create a single Streamlit page with four clearly labeled sections:
+
+1. Choose the input
+2. Understand the teleportation steps
+3. Run and compare results
+4. Add noise and observe the change
+
+Use a clean white background, readable text, simple buttons and restrained colors.
+
+Do not add:
+- Bloch spheres
+- 3D visualizations
+- Complex animations
+- Density-matrix displays
+- Long equations
+- Advanced quantum theory sections
+- Custom rotation-angle controls
+- Error mitigation or quantum error correction
+- Multiple application pages
+- Login systems
+- Databases
+- AI chatbots
+- Decorative dashboards or unrelated features
+
+Internal mathematical calculations are allowed where necessary for correctness. Keep those details out of the beginner interface.
+
+SECTION 1 — CHOOSE THE INPUT
+
+Provide a dropdown with four input states:
+
+1. Zero state |0⟩
+   Explanation: “Measuring this state in the usual 0–1 basis gives 0.”
+
+2. One state |1⟩
+   Explanation: “Measuring this state in the usual 0–1 basis gives 1.”
+
+3. Plus state |+⟩
+   Explanation: “Measuring this state in the usual 0–1 basis gives 0 or 1 with equal probability.”
+
+4. Minus state |−⟩
+   Explanation: “This state also gives equal 0 and 1 probabilities, but its relative phase differs from the plus state.”
+
+Default to the plus state.
+
+Add a brief note:
+“Some quantum states have the same 0–1 measurement probabilities but are still different states. We use a state-match score to check the complete state.”
+
+Do not suggest that a qubit simply stores two readable classical values at once.
+
+Use these states internally:
+|0⟩ = [1, 0]
+|1⟩ = [0, 1]
+|+⟩ = [1, 1] / sqrt(2)
+|−⟩ = [1, -1] / sqrt(2)
+
+SECTION 2 — EXPLAIN THE TELEPORTATION STEPS
+
+Use three simulated qubits:
+- q0: Alice’s input qubit
+- q1: Alice’s half of the shared entangled pair
+- q2: Bob’s half of the shared entangled pair
+
+Display a simple labeled diagram showing:
+
+Alice:
+  Input q0
+  Shared qubit q1
+
+Bob:
+  Shared qubit q2
+
+Show a classical communication arrow from Alice to Bob labeled:
+“Two ordinary bits”
+
+Explain the protocol using six numbered steps:
+
+Step 1 — Prepare the input
+“Put the selected state on Alice’s input qubit q0.”
+
+Step 2 — Create the shared pair
+“Connect q1 and q2 through entanglement. Alice keeps q1 and Bob keeps q2.”
+
+Step 3 — Prepare Alice’s measurement
+“Apply two gates to Alice’s qubits so that her measurement provides the information Bob needs for his correction.”
+
+Step 4 — Measure Alice’s qubits
+“Alice measures q0 and q1. Each result is either 0 or 1.”
+
+Step 5 — Send the results
+“Alice sends both measurement bits to Bob using an ordinary communication channel.”
+
+Step 6 — Correct Bob’s qubit
+“Bob uses Alice’s bits to select a correction. In the ideal case, his final state matches Alice’s original input.”
+
+Provide an optional expander labeled:
+“View the simple quantum circuit”
+
+Inside it, show a readable circuit drawing with the input preparation, entanglement, Alice’s measurement and Bob’s corrections.
+
+Explain the gate names in only a few lines:
+- H helps create or examine a superposition.
+- Controlled-NOT changes its target when the control is 1.
+- X exchanges 0 and 1.
+- Z changes the relative phase.
+
+Avoid claiming that any gate by itself creates entanglement for every possible input.
+
+ACTUAL CIRCUIT REQUIREMENTS
+
+Construct and execute the real three-qubit teleportation circuit.
+
+For the selected input:
+- Prepare q0 using the appropriate gates.
+- Start q1 and q2 in |0⟩.
+- Apply H to q1.
+- Apply controlled-NOT from q1 to q2.
+- Insert noise here when enabled, as described below.
+- Apply controlled-NOT from q0 to q1.
+- Apply H to q0.
+- Measure q0 to get m0.
+- Measure q1 to get m1.
+- Apply X to q2 if m1 = 1.
+- Then apply Z to q2 if m0 = 1.
+
+Use Qiskit’s supported conditional-control operations for the classical feed-forward.
+
+Do not obtain the output by copying the input vector, assigning the desired answer to Bob, or using a hard-coded success value.
+
+For exact output-state calculations, a separate calculation over the four measurement branches is acceptable:
+- Project onto each possible Alice outcome.
+- Apply the correction for that outcome.
+- Combine the corrected branches using their probabilities.
+
+Keep bit order explicit:
+Always display Alice’s result as m0 m1, even if the simulator returns classical registers in another order.
+
+SECTION 3 — RUN AND COMPARE RESULTS
+
+Provide one main button:
+“Run teleportation”
+
+Use a fixed internal random seed, such as 42, for reproducibility. Avoid adding a seed control to the beginner interface.
+
+Display:
+- Selected input state
+- One genuinely sampled Alice measurement outcome
+- Correction applied to Bob
+- Ideal state-match score
+
+Show this correction table:
+
+Alice result m0 m1 | Bob’s action
+00                | No correction
+01                | Apply X
+10                | Apply Z
+11                | Apply X, then Z
+
+Highlight the action corresponding to the sampled outcome.
+
+If the displayed outcome comes from a separate single-shot run, label it:
+“One example run”
+
+Do not pretend that this one outcome represents all repeated measurements.
+
+Explain:
+“Alice’s result can change from run to run. The corresponding correction allows Bob to obtain the same ideal output state.”
+
+STATE-MATCH SCORE
+
+Display fidelity using the beginner label:
+
+“State match (fidelity)”
+
+Add:
+“100% means Bob’s complete output state matches the selected input in this simulation.”
+
+Compute fidelity from the actual simulated output state:
+F = ⟨input|output density matrix|input⟩
+
+Display it as a percentage with one decimal place.
+
+For ideal teleportation, all four inputs should reach approximately 100%, allowing for floating-point rounding.
+
+Do not label fidelity as:
+- Photon detection rate
+- Probability that an entire physical experiment succeeds
+- Percentage of particles teleported
+
+SIMPLE MEASUREMENT GRAPH
+
+Show one grouped bar chart:
+
+Title:
+“Input and Bob’s output measurement probabilities”
+
+Horizontal categories:
+- Result 0
+- Result 1
+
+For each category show:
+- Input probability
+- Bob’s output probability
+
+Use exact calculated probabilities in this chart.
+
+Set the vertical axis from 0% to 100% and label it:
+“Probability”
+
+Explain below the chart:
+“This graph shows what a 0–1 measurement would produce. Matching these bars alone does not prove two quantum states are identical; the fidelity score checks the complete state.”
+
+Ensure the labels remain readable and the legend does not cover the bars.
+
+SECTION 4 — ADD NOISE
+
+Use one noise model only:
+Depolarizing noise
+
+This keeps the demonstration focused and easy to explain.
+
+Provide:
+- A checkbox: “Add noise”
+- A slider: “Noise strength”
+- A button: “Run comparison”
+
+The slider should run from 0.00 to 1.00 in steps of 0.05.
+Default to 0.30.
+
+Disable the slider when noise is turned off.
+
+Explain:
+“Noise represents unwanted changes to the quantum state. In this example, it makes Bob’s part of the shared pair less reliable.”
+
+Use this precise model internally:
+E(ρ) = (1 − p)ρ + pI/2
+
+Conventions:
+- p = 0 means no depolarizing noise.
+- p = 1 means complete mixing.
+- p is a channel parameter, not the percentage of full teleportation attempts that fail.
+
+Apply the channel once to q2 immediately after the entangled pair is created, before Alice’s teleportation gates.
+
+Keep all other operations ideal for this experiment.
+
+Important implementation detail:
+If using an Aer helper whose depolarizing parameter has a different convention, convert it correctly or implement the channel with Kraus operators. Do not assume all libraries define depolarizing strength identically.
+
+After “Run comparison”, execute both:
+1. Ideal teleportation with p = 0.
+2. Noisy teleportation at the selected strength.
+
+Use the same input in both runs.
+
+Show:
+- Ideal fidelity
+- Noisy fidelity
+- Difference in percentage points
+
+Example:
+Ideal fidelity: 100.0%
+Noisy fidelity: 85.0%
+Reduction: 15.0 percentage points
+
+For this exact channel and location, p = 0.30 should give fidelity approximately 0.85 for every pure input offered by the app.
+
+SIMPLE NOISE GRAPH
+
+Provide a button:
+“Show how increasing noise changes the result”
+
+Calculate the actual teleportation output for:
+p = 0.0, 0.1, 0.2, …, 1.0
+
+Plot:
+- Horizontal axis: Noise strength
+- Vertical axis: State match (%)
+
+Use a simple line with visible markers.
+
+For this implemented model, expected checks are:
+p = 0.00 → fidelity 100%
+p = 0.20 → fidelity 90%
+p = 0.30 → fidelity 85%
+p = 0.40 → fidelity 80%
+p = 0.60 → fidelity 70%
+p = 0.80 → fidelity 60%
+p = 1.00 → fidelity 50%
+
+Generate these values through the simulator. Do not replace the simulation with a hard-coded list or formula.
+
+Explain:
+“As the noise strength increases, Bob’s state becomes less similar to the original. At maximum depolarizing noise, the output is completely mixed and its fidelity with the pure input is 50%.”
+
+Make clear that this trend describes the chosen noise model and circuit location.
+
+ALLOW A SIMPLE MEASUREMENT CHECK
+
+Below the exact probability chart, optionally provide:
+“Sample Bob’s measurements”
+
+Use 1024 shots internally.
+
+Display only a small table:
+- Outcome
+- Number of measurements
+- Observed percentage
+
+Label this table:
+“Sampled measurements from 1024 repetitions”
+
+Use actual simulator counts.
+
+Explain:
+“Repeated measurements fluctuate around the calculated probabilities. These fluctuations are different from the quantum noise setting.”
+
+Do not add a shots slider or multiple statistical options.
+
+APPLICATION BEHAVIOR
+
+- Show a short introduction before the controls.
+- Keep the selected input and results consistent.
+- If the user changes the input or noise settings, clear outdated results or clearly say that a new run is required.
+- Do not display an old result under new settings without warning.
+- Preserve results across ordinary Streamlit reruns using session state.
+- Use clear loading messages while simulations run.
+- Show useful error messages if a dependency or simulation fails.
+- Keep normal execution fast on a laptop.
+- Do not launch a server automatically as part of importing Python modules.
+- Do not add placeholder buttons or simulated progress that does not correspond to real work.
+
+FILE STRUCTURE
+
+Keep the project small:
+
+app.py
+  Streamlit interface and explanations
+
+teleportation.py
+  State preparation, circuit construction, simulation,
+  noise insertion and result calculations
+
+requirements.txt
+  Compatible packages needed to run the app
+
+README.md
+  Very short setup and launch instructions
+
+tests/test_teleportation.py
+  A small set of meaningful correctness checks
+
+.gitignore
+  Local environments, caches and secrets
+
+Use additional files only if they make the implementation substantially clearer.
+
+README CONTENT
+
+Keep the README simple:
+
+1. Short project description.
+2. Install dependencies:
+   pip install -r requirements.txt
+3. Run:
+   streamlit run app.py
+4. Open the local browser address.
+5. Stop using Ctrl+C.
+
+Do not include complex document-generation scripts, lengthy research notes or unrelated development commands.
+
+CORRECTNESS CHECKS
+
+Verify:
+1. All four selected input states achieve ideal fidelity approximately 1.
+2. All four Alice measurement outcomes lead to the correct ideal output after the appropriate correction.
+3. The internal calculation also works for at least one arbitrary normalized complex input state.
+4. Depolarizing p = 0 produces the ideal result.
+5. Depolarizing p = 0.30 produces fidelity approximately 0.85.
+6. Depolarizing p = 1 produces a completely mixed Bob state and fidelity approximately 0.50.
+7. Output probabilities sum to 1.
+8. Sampled counts sum to the requested shot count.
+9. Displayed m0 m1 ordering agrees with the correction table.
+10. Changing the input or noise settings does not leave misleading results on screen.
+
+Check ideal states and branch corrections numerically with reasonable floating-point tolerances.
+
+FINAL DELIVERY
+
+Provide:
+- Complete working source files
+- requirements.txt
+- A short README
+- A concise explanation of what was implemented
+- The results of the correctness checks
+
+The finished application should let a beginner answer:
+- What information are we transferring?
+- What do Alice and Bob each hold?
+- Why do we need entanglement?
+- Why does Alice send two ordinary bits?
+- How does Bob choose his correction?
+- How do we check the output?
+- What changes when we add noise?
+
+Keep every feature focused on those questions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ADD A SIMPLE COMMUNICATION DEMONSTRATION\
+\
+The project title is “Quantum Teleportation and Communication”.\
+\
+Make the communication involved in teleportation visible, and add a small text-message demonstration. Keep both beginner-friendly.\
+\
+PART 1 — SHOW ALICE’S CLASSICAL MESSAGE\
+\
+After Alice measures q0 and q1:\
+\
+1\. Display her measurement results as m0 m1.\
+2\. Show a simple arrow:\
+&#x20;  Alice → two classical bits → Bob\
+3\. Display Bob’s required correction.\
+4\. Provide a button:\
+&#x20;  “Send bits and complete teleportation”\
+5\. Apply Bob’s correction only when this button is clicked.\
+\
+Explain:\
+“Alice sends two ordinary bits. These bits tell Bob which correction to apply. They do not contain a full description of the input quantum state.”\
+\
+Before the bits are sent, display:\
+“Bob is waiting for Alice’s correction information.”\
+\
+Do not show Bob as having a verified completed transfer before the classical information is available.\
+\
+For ideal teleportation, Bob’s state averaged over Alice’s unknown outcomes is completely mixed before he receives her bits. He cannot extract Alice’s chosen input from his qubit alone.\
+\
+The send button represents classical communication within the local simulation. Clearly label it as a simulated exchange; do not imply that two computers are connected over a real network.\
+\
+PART 2 — SEND A SHORT TEXT MESSAGE\
+\
+Add an optional section:\
+“Send a short message using teleportation”\
+\
+Provide:\
+\- A text input limited to 8 basic ASCII characters\
+\- A checkbox: “Add depolarizing noise”\
+\- A noise-strength slider when enabled\
+\- A button: “Send message”\
+\
+Use a default message such as “Hi”.\
+\
+Explain the process in five steps:\
+1\. Convert the message into binary.\
+2\. Prepare |0⟩ for each binary 0 and |1⟩ for each binary 1.\
+3\. Teleport each prepared qubit using a fresh entangled pair.\
+4\. Send Alice’s two correction bits for each teleportation.\
+5\. Bob applies the correction, measures his qubit, and converts the received bits back into text.\
+\
+Execute the actual teleportation protocol for each message bit.\
+\
+Do not directly copy the original message into the received-message field.\
+Do not generate errors by randomly changing characters after transmission.\
+When noise is enabled, insert the quantum channel into the circuit and obtain received message bits from Bob’s actual sampled measurements.\
+\
+For each transmitted message bit, use one sampled execution for the received bit. Repeating the same bit many times and voting would introduce a separate repetition scheme, so do not add that feature.\
+\
+Use the same depolarizing convention and location as the main simulation:\
+E(ρ) = (1 − p)ρ + pI/2\
+Apply it once to Bob’s resource qubit after entanglement.\
+\
+DISPLAY THE RESULTS SIMPLY\
+\
+Show:\
+\- Original message\
+\- Original binary bits\
+\- Received binary bits\
+\- Received message\
+\- Number of incorrect message bits\
+\- Bit accuracy as a percentage\
+\
+Define:\
+“Bit accuracy is the percentage of message bits Bob received correctly. It is different from quantum-state fidelity.”\
+\
+Show a small table with:\
+\- Bit position\
+\- Sent bit\
+\- Alice’s correction bits m0 m1\
+\- Bob’s correction\
+\- Received bit\
+\- Correct or incorrect\
+\
+Place the full table inside an expander if it becomes long.\
+\
+If noise produces bytes that are not printable ASCII, show those bytes using an escaped representation such as \xNN. Do not silently discard or replace them and pretend that the original message was recovered.\
+\
+EXPECTED BEHAVIOR\
+\
+Without noise:\
+\- Every message bit should be received correctly.\
+\- The reconstructed message should match the original.\
+\
+With noise:\
+\- Some message bits may be wrong.\
+\- A short message may still arrive correctly by chance.\
+\- Do not force an error just because noise is enabled.\
+\- At depolarizing strength p, the theoretical bit-error probability for this particular basis-state demonstration is p/2.\
+\- A single short message’s observed error rate can differ from that probability.\
+\
+Show the resource use:\
+For N message bits:\
+\- N teleportations\
+\- N fresh entangled pairs\
+\- 2N classical correction bits\
+\
+SCIENTIFIC EXPLANATION\
+\
+Include this short note:\
+\
+“This message example encodes classical bits as simple quantum states so we can demonstrate repeated teleportation. General quantum teleportation can also transfer superposition states. The example does not demonstrate faster communication, increased classical capacity, encryption, or secure messaging.”\
+\
+Keep the four-state demonstration in the main application. Sending only 0 and 1 states does not demonstrate the full ability to transfer quantum states with different relative phases.\
+\
+ADDITIONAL CHECKS\
+\
+Verify that:\
+\- ASCII encoding and decoding preserve leading zeros.\
+\- Noiseless transmission reconstructs the exact message.\
+\- There are two correction bits per teleported message bit.\
+\- Received bits come from actual corrected circuit measurements.\
+\- Noise can produce both successful and unsuccessful short messages.\
+\- Changing the message or noise controls clears outdated results.
